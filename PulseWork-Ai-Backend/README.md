@@ -15,6 +15,10 @@ Set `MONGODB_URI` to a complete MongoDB URI (for example `mongodb://127.0.0.1:27
 
 Set `GEMINI_API_KEY` to a Google AI Studio API key to enable Gemini responses for natural-language terminal and wellness queries. `GEMINI_MODEL` is optional and defaults to `gemini-2.5-flash`. Keep the key in the backend `.env`; it is never sent to the frontend. Requests include only anonymous wellbeing metrics (not employee names, IDs, roles, or free-text profile details). Without a key, these AI queries return a configuration error; `help` and `scan` remain available locally.
 
+## Deployment
+
+For Vercel, set `VITE_API_URL` to the Render service URL ending in `/api` (for example, `https://your-service.onrender.com/api`) and redeploy the frontend. For Render, set `CORS_ORIGINS` to the frontend's origin without a path (for example, `https://your-app.vercel.app`). Separate multiple allowed origins with commas. These values must be configured in each host's environment settings; local `.env` files are not deployed automatically.
+
 ## Run
 
 ```bash

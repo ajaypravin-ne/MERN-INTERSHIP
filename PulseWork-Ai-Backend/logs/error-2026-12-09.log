@@ -3,3 +3,12 @@
 {"durationMs":1,"level":"error","message":"HTTP request failed","method":"GET","path":"/api/tasks","statusCode":503,"timestamp":"2026-12-09T03:31:28.473Z"}
 {"durationMs":0,"level":"error","message":"HTTP request failed","method":"GET","path":"/api/tasks","statusCode":503,"timestamp":"2026-12-09T03:32:37.425Z"}
 {"errorName":"MongooseServerSelectionError","level":"error","message":"Could not start PulseWork API","timestamp":"2026-12-09T04:06:55.720Z"}
+{"errorName":"MongooseServerSelectionError","level":"error","message":"Could not start PulseWork API","timestamp":"2026-12-09T08:58:45.799Z"}
+{"errorName":"MongooseServerSelectionError","level":"error","message":"Could not start PulseWork API","timestamp":"2026-12-09T09:04:24.134Z"}
+{"errorName":"MongoServerSelectionError","level":"error","message":"Request failed","method":"POST","path":"/api/auth/login","statusCode":500,"timestamp":"2026-12-09T09:06:04.960Z"}
+{"errorName":"MongoServerSelectionError","level":"error","message":"Request failed","method":"POST","path":"/api/auth/login","statusCode":500,"timestamp":"2026-12-09T09:06:05.018Z"}
+{"errorName":"MongoServerSelectionError","level":"error","message":"Request failed","method":"POST","path":"/api/auth/login","statusCode":500,"timestamp":"2026-12-09T09:06:05.129Z"}
+{"durationMs":1,"level":"error","message":"HTTP request failed","method":"GET","path":"/api/tasks","statusCode":503,"timestamp":"2026-12-09T09:33:09.606Z"}
+{"durationMs":1,"level":"error","message":"HTTP request failed","method":"GET","path":"/api/tasks","statusCode":503,"timestamp":"2026-12-09T09:36:02.106Z"}
+{"durationMs":0,"level":"error","message":"HTTP request failed","method":"GET","path":"/api/tasks","statusCode":503,"timestamp":"2026-12-09T09:58:24.462Z"}
+{"durationMs":0,"level":"error","message":"HTTP request failed","method":"GET","path":"/api/tasks","statusCode":503,"timestamp":"2026-12-09T10:00:50.877Z"}

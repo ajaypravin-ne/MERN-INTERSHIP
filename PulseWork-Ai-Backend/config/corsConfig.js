@@ -6,10 +6,11 @@ const configuredOrigins = (process.env.CORS_ORIGINS || process.env.CLIENT_URL ||
   .map((s) => s.trim())
   .filter(Boolean);
 
-const allowed = new Set(configuredOrigins);
-for (const origin of configuredOrigins) {
+const allowed = new Set();
+for (const rawOrigin of configuredOrigins) {
   try {
-    const url = new URL(origin);
+    const url = new URL(rawOrigin);
+    allowed.add(url.origin);
     if (url.hostname === "localhost") {
       url.hostname = "127.0.0.1";
       allowed.add(url.origin);

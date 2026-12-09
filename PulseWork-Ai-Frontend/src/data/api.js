@@ -1,4 +1,5 @@
-const API_URL = (import.meta.env.VITE_API_URL || "http://localhost:5000/api").replace(/\/$/, "");
+const configuredApiUrl = import.meta.env.VITE_API_URL?.trim();
+const API_URL = (configuredApiUrl || (import.meta.env.DEV ? "http://localhost:5000/api" : "")).replace(/\/+$/, "");
 const SESSION_KEY = "pulsework-session";
 
 export function getSession() {
@@ -25,6 +26,10 @@ export function clearSession() {
 }
 
 export async function apiRequest(path, { auth = true, ...options } = {}) {
+  if (!API_URL) {
+    throw new Error("VITE_API_URL is not configured. Set it to your backend URL ending in /api.");
+  }
+
   const headers = new Headers(options.headers);
   if (options.body && !(options.body instanceof FormData) && !headers.has("Content-Type")) {
     headers.set("Content-Type", "application/json");

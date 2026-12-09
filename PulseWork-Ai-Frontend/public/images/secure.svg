@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" fill="none">
+  <rect width="1200" height="600" fill="#0B0F17" />
+  <g stroke="#162231" stroke-width="1">
+    <path d="M0 100H1200M0 200H1200M0 300H1200M0 400H1200M0 500H1200" />
+    <path d="M150 0V600M300 0V600M450 0V600M600 0V600M750 0V600M900 0V600M1050 0V600" />
+  </g>
+  <radialGradient id="glow" cx="50%" cy="50%" r="45%">
+    <stop offset="0%" stop-color="#00FF9C" stop-opacity="0.22" />
+    <stop offset="55%" stop-color="#38BDF8" stop-opacity="0.08" />
+    <stop offset="100%" stop-color="#0B0F17" stop-opacity="0" />
+  </radialGradient>
+  <rect width="1200" height="600" fill="url(#glow)" />
+  <g stroke="#00FF9C" stroke-opacity="0.45" stroke-width="2">
+    <path d="M120 300H430M770 300H1080" />
+    <path d="M220 180H380L440 240M980 180H820L760 240" stroke="#38BDF8" stroke-opacity="0.4" />
+    <path d="M220 420H380L440 360M980 420H820L760 360" stroke="#38BDF8" stroke-opacity="0.4" />
+  </g>
+  <path d="M600 135L725 190V295C725 382 671 448 600 475C529 448 475 382 475 295V190L600 135Z" fill="#0F1724" stroke="#00FF9C" stroke-width="3" />
+  <path d="M600 165L695 207V292C695 362 653 416 600 440C547 416 505 362 505 292V207L600 165Z" stroke="#38BDF8" stroke-opacity="0.55" stroke-width="1.5" />
+  <rect x="562" y="285" width="76" height="58" rx="6" fill="#0B0F17" stroke="#00FF9C" stroke-width="2.5" />
+  <path d="M578 285V263C578 250.85 587.85 241 600 241C612.15 241 622 250.85 622 263V285" stroke="#00FF9C" stroke-width="2.5" />
+  <circle cx="600" cy="314" r="6" fill="#00FF9C" />
+</svg>

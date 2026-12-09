@@ -1,8 +1,7 @@
-// Image links from your Stitch export. If a link ever stops working, download the
-// picture, put it in public/images/ and use '/images/name.png' instead.
+// Local assets in public/images/ so landing page visuals never break from expired external links.
 export const images = {
-  hero: "https://lh3.googleusercontent.com/aida/ALJJyrAcQrmeMTyEiBeb-pU38sXTpfD_ssf6RT1WJUekMw4OgkYzWRd39XCA9EsMtrJHG3jQoPpVk6wUDDF-ouUS8Ln0ezjhShq5CDOJjZ6gFVg4lays5JVAHYTDaKw2MuZOx8V_ioo8h8PeNlnj34PT3IXlRRiDqippVS5J8A3pbJ9zovwTe8-A3g6YDh8mHIIsx66VSXXYcEktKpQPvkxdA_aDp6gt1vN_6nscp3rK13OY-hsPxVUgRA",
-  burnout: "https://lh3.googleusercontent.com/aida/ALJJyrBwZi07w6EwnAppgDooPoMLpX2BmPGJILZhRQEbPB4f7I5tUjJ68C8nRlm_k8YYlBSDSIFRGOZ9HfjWaVEus12bNG2DAkhVimHcl0VuDhJ6VHBRuYDjIg4F1MOYj8Tew7MYndEDan_zaqzuNygQ90GmTebPpsPXAtRRPfrJU_A9mfyUZvBNnPMjUDq0TtnNZ78INQgwUq_UKqxfOB0jvpEe-cYlrU62UGJrO9Xv3-xRCE_JR9ScW6LMRJZgIaQ",
-  insights: "https://lh3.googleusercontent.com/aida/ALJJyrCW_A5zO4pdz_uw_U0gPecCnaEXVC4kSpOS2G-n-QOsDQIKGEZ3jtPIrehqxKVNI8Run3WZLNaqiGfUakOI89D30tbLogYQytbnIeClJgUrPAcR6Ifxh5OxZjQU9eqS8dgVKEaYTMssnmo0ni7jl0Nvh99WhY5zDvI8wlFVDjhz7MMBlV91JiKQrBo9VaQhkmI3oBnpIL3jPXJ7S_oek3b0TNlcpVbq71cSSG-QRw2fdWc1jzjCczLCWNQ",
-  secure: "https://lh3.googleusercontent.com/aida/ALJJyrBcOo4DzQphTo5Rv9Tus7IArub5dbgDzT43XkVKJOBcYxcUgbBLzy6E3vN1i87dOEDfL9hwwpFWktH1-RYAZBnv1xYxBcyP43a5kmGpAiX_CA6OCSVg1S43gjxGOEU0ovoUijxiIb4Jw_nOwSJgOPUgtuEkCruwB33qAL0HXggDIaVwuZGkdNXQJC4Ez1U1w4ptHefHg8_lhfXmNUBqQC-4grJaT3pV1hx__rvysSQNo5SVN8mydvas0FA",
+  hero: "/images/hero.jpg",
+  burnout: "/images/burnout.jpg",
+  insights: "/images/insights.jpg",
+  secure: "/images/secure.svg",
 };
