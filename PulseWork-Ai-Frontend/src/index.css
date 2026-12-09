@@ -1,0 +1,50 @@
+@import "tailwindcss";
+
+/* ===== PulseWork AI design tokens (from the Stitch design system) =====
+   Change a colour here and the whole site updates. */
+@theme {
+  --color-primary: #00FF9C;        /* terminal green: actions, live data */
+  --color-on-primary: #0A0E14;
+  --color-primary-hover: #00E088;
+  --color-primary-soft: #0D2621;
+  --color-secondary: #38BDF8;      /* cyan: system tags, timestamps */
+  --color-surface: #0A0E14;        /* main canvas */
+  --color-surface-subtle: #111821; /* panels and cards */
+  --color-on-surface: #E5E7EB;
+  --color-on-surface-muted: #9CA3AF;
+  --color-muted: #6B7280;
+  --color-outline: #1F2937;
+  --color-outline-subtle: #161E29;
+  --color-status-green: #00FF9C;
+  --color-status-yellow: #FBBF24;
+  --color-status-red: #FF4D4D;
+
+  --font-display: "JetBrains Mono", ui-monospace, monospace;
+  --font-body: "Inter", system-ui, sans-serif;
+
+  /* sharp 4px geometry everywhere */
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 4px;
+  --radius-xl: 4px;
+  --radius-2xl: 4px;
+  --radius-3xl: 4px;
+}
+
+body {
+  background-color: #0A0E14;
+  background-image:
+    radial-gradient(rgba(229, 231, 235, 0.08) 1px, transparent 1px),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.015) 0px, rgba(255, 255, 255, 0.015) 1px, transparent 1px, transparent 4px);
+  background-size: 24px 24px, 100% 4px;
+  color: #E5E7EB;
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Blinking block cursor after terminal headlines and prompts */
+@keyframes blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+.cursor-blink { animation: blink 1s step-end infinite; }

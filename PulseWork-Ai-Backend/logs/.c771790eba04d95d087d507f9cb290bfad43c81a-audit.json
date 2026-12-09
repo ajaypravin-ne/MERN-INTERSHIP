@@ -1,0 +1,15 @@
+{
+    "keep": {
+        "days": true,
+        "amount": 14
+    },
+    "auditLog": "D:\\Ajay coding\\projects\\MERN INTENSHIP\\PulseWork_AI\\PulseWork-Ai-Backend\\logs\\.c771790eba04d95d087d507f9cb290bfad43c81a-audit.json",
+    "files": [
+        {
+            "date": 1796786795423,
+            "name": "D:\\Ajay coding\\projects\\MERN INTENSHIP\\PulseWork_AI\\PulseWork-Ai-Backend\\logs\\combined-2026-12-09.log",
+            "hash": "f3aeb6bf159dc17666a9bbd74264a93207f135fc549d89acb1bf7867234755c9"
+        }
+    ],
+    "hashType": "sha256"
+}

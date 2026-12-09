@@ -1,0 +1,5 @@
+{"durationMs":1,"level":"error","message":"HTTP request failed","method":"GET","path":"/","statusCode":503,"timestamp":"2026-12-09T03:27:06.795Z"}
+{"durationMs":2,"level":"error","message":"HTTP request failed","method":"POST","path":"/api/uploads","statusCode":500,"timestamp":"2026-12-09T03:27:06.890Z"}
+{"durationMs":1,"level":"error","message":"HTTP request failed","method":"GET","path":"/api/tasks","statusCode":503,"timestamp":"2026-12-09T03:31:28.473Z"}
+{"durationMs":0,"level":"error","message":"HTTP request failed","method":"GET","path":"/api/tasks","statusCode":503,"timestamp":"2026-12-09T03:32:37.425Z"}
+{"errorName":"MongooseServerSelectionError","level":"error","message":"Could not start PulseWork API","timestamp":"2026-12-09T04:06:55.720Z"}
