@@ -42,6 +42,8 @@ function EmployeeWorkspace({ userName }) {
         </div>
       </section>
 
+      <DocumentQA />
+
       <section aria-label="My Tasks" className={`${card} p-6`}>
         <div className="mb-4 flex items-center justify-between">
           <h2 className={`text-base font-semibold ${heading}`}>&gt; task_queue</h2>
@@ -79,7 +81,6 @@ function EmployeeWorkspace({ userName }) {
 
       <PulseCheckIn />
       <FileUploads />
-      <DocumentQA />
     </DashboardLayout>
   );
 }
@@ -106,6 +107,7 @@ function Dashboard() {
   return (
     <DashboardLayout title={`> welcome, ${userName}`} subtitle="Team wellbeing telemetry, live from your workspace.">
       {error && <p role="alert" className="mb-4 rounded border border-status-red/40 bg-status-red/10 p-3 text-sm text-status-red">{error}</p>}
+      <DocumentQA />
       {loading ? (
         <p className="py-16 text-center font-display text-sm text-on-surface-muted">&gt; loading telemetry...</p>
       ) : !summary || summary.tracked === 0 ? (
@@ -209,7 +211,6 @@ function Dashboard() {
       )}
       <PulseCheckIn />
       <FileUploads />
-      <DocumentQA />
     </DashboardLayout>
   );
 }

@@ -102,31 +102,41 @@ function DocumentQA() {
   };
 
   return (
-    <section className={`${card} mt-6 p-6`}>
+    <section id="document-qa" className={`${card} mt-6 p-6`}>
       <div className="mb-5">
-        <span className={`${label} text-secondary`}>[TENANT-SCOPED RAG]</span>
-        <h2 className={`mt-1 text-lg font-semibold ${heading}`}>&gt; document_qa</h2>
+        <span className={`${label} text-secondary`}>[AI DOCUMENT ASSISTANT]</span>
+        <h2 className={`mt-1 text-lg font-semibold ${heading}`}>Ask your documents</h2>
         <p className="mt-1 text-sm text-on-surface-muted">
-          Upload PDFs and ask questions using only documents available to your workspace.
+          Upload a PDF, then ask questions about its content. Answers use documents available to your workspace.
         </p>
       </div>
 
-      <form onSubmit={upload} className="flex flex-wrap items-center gap-3">
-        <input
-          type="file"
-          accept="application/pdf,.pdf"
-          aria-label="PDF document to upload"
-          onChange={(event) => setSelectedFile(event.target.files?.[0] || null)}
-          className="min-w-0 flex-1 text-sm text-on-surface-muted file:mr-3 file:rounded file:border file:border-outline file:bg-surface file:px-3 file:py-2 file:font-display file:text-xs file:text-on-surface"
-        />
-        <button type="submit" disabled={uploading} className={`${btn.base} ${btn.primary}`}>
-          {uploading ? "Extracting and indexing..." : "Upload and index PDF"}
+      <form onSubmit={upload} className="flex flex-wrap items-end gap-3">
+        <div className="min-w-0 flex-1">
+          <label htmlFor="document-upload" className="mb-2 block text-xs text-on-surface-muted">
+            Upload a PDF
+          </label>
+          <input
+            id="document-upload"
+            type="file"
+            accept="application/pdf,.pdf"
+            onChange={(event) => {
+              setSelectedFile(event.target.files?.[0] || null);
+              setError("");
+            }}
+            disabled={uploading}
+            className="min-w-0 flex-1 text-sm text-on-surface-muted file:mr-3 file:rounded file:border file:border-outline file:bg-surface file:px-3 file:py-2 file:font-display file:text-xs file:text-on-surface"
+          />
+          {selectedFile && <p className="mt-2 truncate text-xs text-on-surface-muted">{selectedFile.name}</p>}
+        </div>
+        <button type="submit" disabled={uploading || !selectedFile} className={`${btn.base} ${btn.primary}`}>
+          {uploading ? "Processing PDF..." : "Upload PDF"}
         </button>
       </form>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
         <section aria-label="Tenant documents">
-          <h3 className={`mb-3 text-sm font-semibold ${heading}`}>&gt; workspace_documents</h3>
+          <h3 className={`mb-3 text-sm font-semibold ${heading}`}>Available documents</h3>
           {loadingFiles ? (
             <p className="py-4 text-sm text-on-surface-muted">Loading documents...</p>
           ) : files.length === 0 ? (
@@ -156,7 +166,7 @@ function DocumentQA() {
         </section>
 
         <section aria-label="Ask about documents">
-          <h3 className={`mb-3 text-sm font-semibold ${heading}`}>&gt; ask_documents</h3>
+          <h3 className={`mb-3 text-sm font-semibold ${heading}`}>Ask a question</h3>
           <form onSubmit={ask} className="space-y-3">
             <label className="block text-xs text-on-surface-muted" htmlFor="document-scope">
               Search scope
@@ -181,12 +191,15 @@ function DocumentQA() {
               maxLength={500}
               value={question}
               onChange={(event) => setQuestion(event.target.value)}
-              placeholder="Ask a question about the documents in your workspace..."
+              placeholder="What would you like to know about your PDF?"
               className={fieldClass}
             />
-            <button type="submit" disabled={asking} className={`${btn.base} ${btn.outline}`}>
+            <button type="submit" disabled={asking || loadingFiles || files.length === 0} className={`${btn.base} ${btn.outline}`}>
               {asking ? "Searching documents..." : "Ask question"}
             </button>
+            {!loadingFiles && files.length === 0 && (
+              <p className="text-xs text-on-surface-muted">Upload a PDF to start asking questions.</p>
+            )}
           </form>
         </section>
       </div>
@@ -194,7 +207,7 @@ function DocumentQA() {
       {error && <p role="alert" className="mt-4 rounded border border-status-red/40 bg-status-red/10 p-3 text-sm text-status-red">{error}</p>}
       {answer && (
         <section aria-live="polite" className="mt-6 rounded border border-outline bg-surface p-4">
-          <h3 className={`mb-2 text-sm font-semibold ${heading}`}>&gt; answer</h3>
+          <h3 className={`mb-2 text-sm font-semibold ${heading}`}>Answer</h3>
           <p className="whitespace-pre-wrap text-sm leading-6 text-on-surface">{answer.answer}</p>
           {answer.sources?.length > 0 && (
             <p className="mt-3 text-xs text-on-surface-muted">
