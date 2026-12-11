@@ -1,10 +1,12 @@
 import crypto from "node:crypto";
+import mongoose from "mongoose";
 import cloudinary, { configureCloudinary } from "../config/cloudinaryConfig.js";
 import File from "../model/File.js";
 import { ACTIVITY_ROLES } from "../utils/roles.js";
 import { deleteDocumentVectors, isPineconeConfigured, queryDocumentVectors, upsertDocumentVectors } from "../services/pinecone.js";
 import { extractPdfText, chunkText } from "../utils/textChunker.js";
 import { buildDocumentAnswer } from "../services/documentAnswerService.js";
+import { generateGeminiDocumentAnswer, isGeminiConfigured } from "../services/geminiService.js";
 
 const MAX_DOCUMENT_CHUNKS = 200;
 
@@ -183,6 +185,9 @@ export async function deleteDocument(req, res) {
 export async function askDocumentQuestion(req, res) {
   const { question, documentId } = req.body;
   if (documentId) {
+    if (!mongoose.isValidObjectId(documentId)) {
+      return res.status(400).json({ message: "Select a valid document." });
+    }
     const document = await File.exists({
       _id: documentId,
       tenantId: req.user.tenantId,
@@ -202,7 +207,18 @@ export async function askDocumentQuestion(req, res) {
     && (!documentId || match.metadata?.documentId === documentId)
     && typeof match.metadata?.text === "string"
   );
-  const answer = buildDocumentAnswer({ matches: authorizedMatches });
+
+  let answer;
+  if (authorizedMatches.length > 0 && isGeminiConfigured()) {
+    try {
+      answer = await generateGeminiDocumentAnswer({ question, matches: authorizedMatches });
+    } catch {
+      answer = buildDocumentAnswer({ matches: authorizedMatches });
+    }
+  } else {
+    answer = buildDocumentAnswer({ matches: authorizedMatches });
+  }
+
   const sources = [...new Set(authorizedMatches.map((match) => match.metadata.filename).filter(Boolean))];
 
   return res.json({
