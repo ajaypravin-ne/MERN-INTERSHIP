@@ -4,7 +4,7 @@ import File from "../model/File.js";
 import { ACTIVITY_ROLES } from "../utils/roles.js";
 import { deleteDocumentVectors, isPineconeConfigured, queryDocumentVectors, upsertDocumentVectors } from "../services/pinecone.js";
 import { extractPdfText, chunkText } from "../utils/textChunker.js";
-import { generateDocumentAnswer, isOpenRouterConfigured } from "../services/openRouterService.js";
+import { buildDocumentAnswer } from "../services/documentAnswerService.js";
 
 const MAX_DOCUMENT_CHUNKS = 200;
 
@@ -181,10 +181,6 @@ export async function deleteDocument(req, res) {
 }
 
 export async function askDocumentQuestion(req, res) {
-  if (!isOpenRouterConfigured()) {
-    return res.status(503).json({ message: "OpenRouter is not configured for AI answers." });
-  }
-
   const { question, documentId } = req.body;
   if (documentId) {
     const document = await File.exists({
@@ -206,7 +202,7 @@ export async function askDocumentQuestion(req, res) {
     && (!documentId || match.metadata?.documentId === documentId)
     && typeof match.metadata?.text === "string"
   );
-  const answer = await generateDocumentAnswer({ question, matches: authorizedMatches });
+  const answer = buildDocumentAnswer({ matches: authorizedMatches });
   const sources = [...new Set(authorizedMatches.map((match) => match.metadata.filename).filter(Boolean))];
 
   return res.json({

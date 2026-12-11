@@ -11,7 +11,6 @@ function safeErrorMessage(error) {
     "CLOUDINARY_API_SECRET",
     "GEMINI_API_KEY",
     "PINECONE_API_KEY",
-    "OPENROUTER_API_KEY",
   ];
 
   for (const name of secretVariableNames) {

@@ -116,7 +116,7 @@ function DocumentQA() {
         <span className={`${label} text-secondary`}>[AI DOCUMENT ASSISTANT]</span>
         <h2 className={`mt-1 text-lg font-semibold ${heading}`}>Ask your documents</h2>
         <p className="mt-1 text-sm text-on-surface-muted">
-          Upload a PDF, then ask questions about its content. Answers use documents available to your workspace.
+          Upload a PDF, then ask questions to find relevant passages in your workspace documents.
         </p>
       </div>
 
@@ -217,7 +217,7 @@ function DocumentQA() {
       {error && <p role="alert" className="mt-4 rounded border border-status-red/40 bg-status-red/10 p-3 text-sm text-status-red">{error}</p>}
       {answer && (
         <section aria-live="polite" className="mt-6 rounded border border-outline bg-surface p-4">
-          <h3 className={`mb-2 text-sm font-semibold ${heading}`}>Answer</h3>
+          <h3 className={`mb-2 text-sm font-semibold ${heading}`}>Relevant passages</h3>
           <p className="whitespace-pre-wrap text-sm leading-6 text-on-surface">{answer.answer}</p>
           {answer.sources?.length > 0 && (
             <p className="mt-3 text-xs text-on-surface-muted">
