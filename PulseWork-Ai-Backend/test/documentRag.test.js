@@ -4,8 +4,12 @@ import File from "../model/File.js";
 import User from "../model/User.js";
 import { Pinecone } from "@pinecone-database/pinecone";
 import tenantContext from "../middleware/tenantContext.js";
-import { buildTenantFilter, queryDocumentVectors } from "../services/pinecone.js";
-import { generateDocumentEmbeddings } from "../services/geminiService.js";
+import {
+  buildTenantFilter,
+  deleteDocumentVectors,
+  queryDocumentVectors,
+  upsertDocumentVectors,
+} from "../services/pinecone.js";
 import { chunkText, extractPdfText } from "../utils/textChunker.js";
 
 function makePdf(text) {
@@ -69,32 +73,61 @@ test("Pinecone document filters always isolate tenants", () => {
   assert.throws(() => buildTenantFilter(" "), { status: 403 });
 });
 
-test("Pinecone vector queries send the authenticated tenant and optional document filter", async () => {
+test("Pinecone integrated embedding search sends text and the authenticated tenant filter", async () => {
   const originalIndexMethod = Pinecone.prototype.index;
   const originalApiKey = process.env.PINECONE_API_KEY;
   const originalIndexName = process.env.PINECONE_INDEX;
-  let queryOptions;
+  const originalNamespace = process.env.PINECONE_NAMESPACE;
+  const originalTextField = process.env.PINECONE_TEXT_FIELD;
+  let searchOptions;
   process.env.PINECONE_API_KEY = "test-key";
   process.env.PINECONE_INDEX = "test-index";
+  process.env.PINECONE_NAMESPACE = "test-namespace";
+  process.env.PINECONE_TEXT_FIELD = "embed";
   Pinecone.prototype.index = function () {
     return {
-      query: async (options) => {
-        queryOptions = options;
-        return { matches: [] };
+      documents: {
+        search: async (options) => {
+          searchOptions = options;
+          return {
+            matches: [{
+              _id: "document-one::0",
+              _score: 0.9,
+              embed: "matching content",
+              tenantId: "tenant-one",
+              documentId: "document-one",
+              uploaderId: "user-one",
+              filename: "notes.pdf",
+              chunkIndex: 0,
+            }],
+          };
+        },
       },
     };
   };
 
   try {
     const matches = await queryDocumentVectors({
-      vector: [0.1, 0.2],
+      query: "what are the notes about?",
       tenantId: "tenant-one",
       documentId: "document-one",
     });
-    assert.deepEqual(matches, []);
-    assert.deepEqual(queryOptions.filter, {
+    assert.deepEqual(searchOptions.scoreBy, [{
+      type: "embed",
+      field: "embed",
+      query: "what are the notes about?",
+    }]);
+    assert.deepEqual(searchOptions.filter, {
       tenantId: { $eq: "tenant-one" },
       documentId: { $eq: "document-one" },
+    });
+    assert.deepEqual(matches[0].metadata, {
+      tenantId: "tenant-one",
+      documentId: "document-one",
+      uploaderId: "user-one",
+      filename: "notes.pdf",
+      chunkIndex: 0,
+      text: "matching content",
     });
   } finally {
     Pinecone.prototype.index = originalIndexMethod;
@@ -102,6 +135,63 @@ test("Pinecone vector queries send the authenticated tenant and optional documen
     else process.env.PINECONE_API_KEY = originalApiKey;
     if (originalIndexName === undefined) delete process.env.PINECONE_INDEX;
     else process.env.PINECONE_INDEX = originalIndexName;
+    if (originalNamespace === undefined) delete process.env.PINECONE_NAMESPACE;
+    else process.env.PINECONE_NAMESPACE = originalNamespace;
+    if (originalTextField === undefined) delete process.env.PINECONE_TEXT_FIELD;
+    else process.env.PINECONE_TEXT_FIELD = originalTextField;
+  }
+});
+
+test("Pinecone integrated embedding upserts text records and deletes document chunks", async () => {
+  const originalIndexMethod = Pinecone.prototype.index;
+  const originalApiKey = process.env.PINECONE_API_KEY;
+  const originalIndexName = process.env.PINECONE_INDEX;
+  const originalTextField = process.env.PINECONE_TEXT_FIELD;
+  const calls = [];
+  process.env.PINECONE_API_KEY = "test-key";
+  process.env.PINECONE_INDEX = "test-index";
+  process.env.PINECONE_TEXT_FIELD = "embed";
+  Pinecone.prototype.index = function () {
+    return {
+      documents: {
+        upsert: async (options) => calls.push({ operation: "upsert", options }),
+        delete: async (options) => calls.push({ operation: "delete", options }),
+      },
+    };
+  };
+
+  try {
+    await upsertDocumentVectors([{
+      id: "document-one::0",
+      text: "a PDF text chunk",
+      metadata: { documentId: "document-one", tenantId: "tenant-one", chunkIndex: 0 },
+    }]);
+    await deleteDocumentVectors({ documentId: "document-one", chunkCount: 2 });
+
+    assert.deepEqual(calls[0], {
+      operation: "upsert",
+      options: {
+        documents: [{
+          _id: "document-one::0",
+          embed: "a PDF text chunk",
+          documentId: "document-one",
+          tenantId: "tenant-one",
+          chunkIndex: 0,
+        }],
+      },
+    });
+    assert.deepEqual(calls[1], {
+      operation: "delete",
+      options: { ids: ["document-one::0", "document-one::1"] },
+    });
+  } finally {
+    Pinecone.prototype.index = originalIndexMethod;
+    if (originalApiKey === undefined) delete process.env.PINECONE_API_KEY;
+    else process.env.PINECONE_API_KEY = originalApiKey;
+    if (originalIndexName === undefined) delete process.env.PINECONE_INDEX;
+    else process.env.PINECONE_INDEX = originalIndexName;
+    if (originalTextField === undefined) delete process.env.PINECONE_TEXT_FIELD;
+    else process.env.PINECONE_TEXT_FIELD = originalTextField;
   }
 });
 
@@ -158,39 +248,5 @@ test("legacy default tenants are migrated to a private per-user tenant", async (
   } finally {
     User.findById = originalFindById;
     File.updateMany = originalUpdateMany;
-  }
-});
-
-test("document embeddings are requested as retrieval-document vectors", async () => {
-  const originalFetch = globalThis.fetch;
-  const originalApiKey = process.env.GEMINI_API_KEY;
-  const originalPineconeDimension = process.env.PINECONE_DIMENSION;
-  const originalGeminiDimension = process.env.GEMINI_EMBEDDING_DIMENSION;
-  process.env.GEMINI_API_KEY = "test-key";
-  process.env.PINECONE_DIMENSION = "3";
-  process.env.GEMINI_EMBEDDING_DIMENSION = "3";
-  let requestBody;
-  globalThis.fetch = async (_url, options) => {
-    requestBody = JSON.parse(options.body);
-    return {
-      ok: true,
-      json: async () => ({ embeddings: requestBody.requests.map(() => ({ values: [0.1, 0.2, 0.3] })) }),
-    };
-  };
-
-  try {
-    const embeddings = await generateDocumentEmbeddings(["first chunk", "second chunk"]);
-    assert.equal(embeddings.length, 2);
-    assert.deepEqual(embeddings[0], [0.1, 0.2, 0.3]);
-    assert.equal(requestBody.requests[0].taskType, "RETRIEVAL_DOCUMENT");
-    assert.equal(requestBody.requests[0].outputDimensionality, 3);
-  } finally {
-    globalThis.fetch = originalFetch;
-    if (originalApiKey === undefined) delete process.env.GEMINI_API_KEY;
-    else process.env.GEMINI_API_KEY = originalApiKey;
-    if (originalPineconeDimension === undefined) delete process.env.PINECONE_DIMENSION;
-    else process.env.PINECONE_DIMENSION = originalPineconeDimension;
-    if (originalGeminiDimension === undefined) delete process.env.GEMINI_EMBEDDING_DIMENSION;
-    else process.env.GEMINI_EMBEDDING_DIMENSION = originalGeminiDimension;
   }
 });

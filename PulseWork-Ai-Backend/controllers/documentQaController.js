@@ -4,7 +4,7 @@ import File from "../model/File.js";
 import { ACTIVITY_ROLES } from "../utils/roles.js";
 import { deleteDocumentVectors, isPineconeConfigured, queryDocumentVectors, upsertDocumentVectors } from "../services/pinecone.js";
 import { extractPdfText, chunkText } from "../utils/textChunker.js";
-import { generateDocumentAnswer, generateDocumentEmbeddings, generateEmbedding } from "../services/geminiService.js";
+import { generateDocumentAnswer, isOpenRouterConfigured } from "../services/openRouterService.js";
 
 const MAX_DOCUMENT_CHUNKS = 200;
 
@@ -50,18 +50,17 @@ async function removeCloudinaryAsset(publicId) {
   });
 }
 
-function toVectorRecords({ documentId, tenantId, uploaderId, filename, chunks, embeddings }) {
+function toPineconeDocuments({ documentId, tenantId, uploaderId, filename, chunks }) {
   return chunks.map((text, chunkIndex) => ({
     id: `${documentId}::${chunkIndex}`,
-    values: embeddings[chunkIndex],
     metadata: {
       documentId,
       tenantId,
       uploaderId,
       filename,
       chunkIndex,
-      text,
     },
+    text,
   }));
 }
 
@@ -72,7 +71,6 @@ export async function uploadDocument(req, res) {
   }
   if (!configureCloudinary()) return res.status(503).json({ message: "Cloudinary is not configured." });
   if (!isPineconeConfigured()) return res.status(503).json({ message: "Pinecone is not configured." });
-  if (!process.env.GEMINI_API_KEY?.trim()) return res.status(503).json({ message: "Gemini is not configured." });
 
   let cloudinaryAsset;
   let savedFile;
@@ -83,11 +81,6 @@ export async function uploadDocument(req, res) {
     if (chunks.length === 0) throw serviceError("No readable text was found in the PDF.", 400);
     if (chunks.length > MAX_DOCUMENT_CHUNKS) {
       throw serviceError(`This PDF is too large to index. Limit it to ${MAX_DOCUMENT_CHUNKS} text chunks.`, 413);
-    }
-
-    const embeddings = await generateDocumentEmbeddings(chunks);
-    if (embeddings.length !== chunks.length) {
-      throw serviceError("Gemini returned an incomplete set of document embeddings.", 502);
     }
 
     cloudinaryAsset = await uploadToCloudinary(req.file.buffer);
@@ -105,13 +98,12 @@ export async function uploadDocument(req, res) {
     });
 
     vectorsAttempted = true;
-    await upsertDocumentVectors(toVectorRecords({
+    await upsertDocumentVectors(toPineconeDocuments({
       documentId: savedFile._id.toString(),
       tenantId: req.user.tenantId,
       uploaderId: req.user.id,
       filename: req.file.originalname,
       chunks,
-      embeddings,
     }));
 
     return res.status(201).json({
@@ -189,6 +181,10 @@ export async function deleteDocument(req, res) {
 }
 
 export async function askDocumentQuestion(req, res) {
+  if (!isOpenRouterConfigured()) {
+    return res.status(503).json({ message: "OpenRouter is not configured for AI answers." });
+  }
+
   const { question, documentId } = req.body;
   if (documentId) {
     const document = await File.exists({
@@ -199,9 +195,8 @@ export async function askDocumentQuestion(req, res) {
     if (!document) return res.status(404).json({ message: "Document not found." });
   }
 
-  const vector = await generateEmbedding(question, "RETRIEVAL_QUERY");
   const matches = await queryDocumentVectors({
-    vector,
+    query: question,
     tenantId: req.user.tenantId,
     documentId,
     topK: 5,

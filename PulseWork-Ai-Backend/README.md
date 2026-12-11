@@ -17,15 +17,17 @@ Set `GEMINI_API_KEY` to a Google AI Studio API key to enable Gemini responses fo
 
 ## Document Q&A (RAG)
 
-The authenticated document workflow accepts PDF files up to 5 MB, stores them as authenticated Cloudinary assets, extracts and chunks their text, and stores Gemini embeddings in Pinecone. Documents and vector searches are scoped to the authenticated user's tenant. New accounts get a private tenant; admins can assign the same tenant ID to authorized accounts from User management or with `PATCH /api/admin/users/:id/tenant`.
+The authenticated document workflow accepts PDF files up to 5 MB, stores them as authenticated Cloudinary assets, extracts and chunks their text, and lets Pinecone's integrated `llama-text-embed-v2` model create embeddings. Document Q&A sends the retrieved excerpts to OpenRouter's `openrouter/free` router to generate answers. Free-model availability and rate limits are controlled by OpenRouter. Documents and searches are scoped to the authenticated user's tenant. New accounts get a private tenant; admins can assign the same tenant ID to authorized accounts from User management or with `PATCH /api/admin/users/:id/tenant`.
 
-Set `GEMINI_API_KEY`, `PINECONE_API_KEY`, `PINECONE_INDEX`, and matching `PINECONE_DIMENSION`/`GEMINI_EMBEDDING_DIMENSION` values in `PulseWork-Ai-Backend/.env`. The default embedding dimension is 3072. Create the Pinecone index once with:
+Set `PINECONE_API_KEY`, `PINECONE_INDEX`, `PINECONE_TEXT_FIELD`, `PINECONE_EMBEDDING_MODEL`, `PINECONE_EMBEDDING_DIMENSION`, and `OPENROUTER_API_KEY` in `PulseWork-Ai-Backend/.env` and in the backend host's environment settings. The default field/model/dimension (`embed`, `llama-text-embed-v2`, `768`) must match the Pinecone integrated-embedding index. The default answer model is `openrouter/free`; override it with `OPENROUTER_MODEL` if needed. No Gemini key is needed for document uploads or Q&A; Gemini remains separately used by the terminal/wellness AI features. The retrieved document excerpts are sent to OpenRouter to generate answers.
+
+Create a matching Pinecone index once with:
 
 ```bash
 npm run pinecone:create-index
 ```
 
-The command is idempotent and reports a dimension mismatch instead of silently using an incompatible index. The `.env.example` file contains placeholders only; never commit `.env`.
+The command is idempotent and verifies that an existing index has the configured integrated-embedding field and model. The `.env.example` file contains placeholders only; never commit `.env`.
 
 | Method | Path | Purpose |
 |---|---|---|
