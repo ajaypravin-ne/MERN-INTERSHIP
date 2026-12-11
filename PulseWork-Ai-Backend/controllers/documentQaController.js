@@ -171,7 +171,7 @@ export async function deleteDocument(req, res) {
 
   if (file.publicId) {
     const result = await removeCloudinaryAsset(file.publicId);
-    if (result?.result === "error" || result?.result === "not found") {
+    if (result?.result === "error") {
       throw serviceError("Could not delete the document from Cloudinary.", 502);
     }
   }

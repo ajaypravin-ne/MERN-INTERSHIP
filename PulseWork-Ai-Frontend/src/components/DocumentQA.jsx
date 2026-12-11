@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Trash2 } from "lucide-react";
 import { apiAxiosRequest } from "@/data/api";
 import { btn, card, fieldClass, heading, label } from "@/theme";
 
@@ -82,6 +83,14 @@ function DocumentQA() {
       setAnswer(result);
     } catch (requestError) {
       setError(requestError.message);
+      if (/not found/i.test(requestError.message)) {
+        apiAxiosRequest("/files")
+          .then(({ files: savedFiles }) => {
+            setFiles(savedFiles);
+            setDocumentId("");
+          })
+          .catch(() => {});
+      }
     } finally {
       setAsking(false);
     }
@@ -155,8 +164,9 @@ function DocumentQA() {
                     type="button"
                     disabled={deletingId === file.id}
                     onClick={() => remove(file)}
-                    className="shrink-0 text-sm text-status-red hover:opacity-80 disabled:opacity-60"
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded border border-status-red/40 px-2.5 py-1.5 font-display text-xs text-status-red transition-colors hover:bg-status-red/10 disabled:opacity-60"
                   >
+                    <Trash2 size={13} />
                     {deletingId === file.id ? "Deleting..." : "Delete"}
                   </button>
                 </li>

@@ -134,6 +134,9 @@ export async function deleteDocumentVectors({ documentId, chunkCount = 0 }) {
       await index.documents.delete({ ids: ids.slice(i, i + 100) });
     }
   } catch (error) {
+    if (error?.status === 404 || /404|not found/i.test(error?.message || "")) {
+      return;
+    }
     if (error?.status) throw error;
     throw serviceError(`Pinecone document cleanup failed: ${error?.message || "Unknown error"}`, 502);
   }
