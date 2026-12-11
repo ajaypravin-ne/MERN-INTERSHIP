@@ -31,7 +31,13 @@ async function authenticate(req, res, next, allowRevoked = false) {
     }
 
     req.authToken = token;
-    req.user = { id: payload.id, role: payload.role, jti: payload.jti, exp: payload.exp };
+    req.user = {
+      id: payload.id,
+      role: payload.role,
+      tenantId: payload.tenantId || "default",
+      jti: payload.jti,
+      exp: payload.exp,
+    };
   } catch (error) {
     if (error?.name === "TokenExpiredError") {
       return res.status(401).json({ message: "Your session has expired. Please log in again" });

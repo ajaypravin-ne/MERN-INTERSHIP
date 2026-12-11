@@ -10,6 +10,8 @@ import taskRouter from "./routes/taskRouter.js";
 import employeeRouter from "./routes/employeeRouter.js";
 import adminRouter from "./routes/adminRouter.js";
 import uploadRouter from "./routes/uploadRouter.js";
+import filesRouter from "./routes/filesRouter.js";
+import documentQaRouter from "./routes/documentQaRouter.js";
 import wellnessRouter from "./routes/wellnessRouter.js";
 import terminalRouter from "./routes/terminalRouter.js";
 import { notFound, errorHandler } from "./middleware/errorMiddleware.js";
@@ -46,6 +48,8 @@ app.use("/api/tasks", taskRouter);
 app.use("/api/employees", employeeRouter);
 app.use("/api/admin", adminRouter);
 app.use("/api/uploads", uploadRouter);
+app.use("/api/files", filesRouter);
+app.use("/api/document-qa", documentQaRouter);
 app.use("/api/wellness", wellnessRouter);
 app.use("/api/terminal", terminalRouter);
 

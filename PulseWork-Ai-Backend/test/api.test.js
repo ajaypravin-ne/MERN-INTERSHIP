@@ -69,6 +69,8 @@ test("tasks need a token (401)", async () => {
   assert.equal((await call("/api/tasks")).status, 401);
   assert.equal((await call("/api/employees")).status, 401);
   assert.equal((await call("/api/uploads")).status, 401);
+  assert.equal((await call("/api/files")).status, 401);
+  assert.equal((await call("/api/document-qa/ask", json({ question: "What is in this file?" }))).status, 401);
   assert.equal((await call("/api/wellness/dashboard")).status, 401);
   assert.equal((await call("/api/terminal", json({ command: "help" }))).status, 401);
 });
@@ -337,6 +339,45 @@ test("public registration cannot assign the admin role", () => {
   assert.equal(registerSchema.parse(input).role, undefined);
 });
 
+test("public registration cannot choose a tenant", () => {
+  const parsed = registerSchema.parse({
+    name: "Regular User",
+    email: "regular@example.com",
+    password: "StrongPass123",
+    tenantId: "another-company",
+  });
+  assert.equal(parsed.tenantId, undefined);
+});
+
+test("admin can assign a tenant to an account", async () => {
+  const originalFindById = User.findById;
+  const user = {
+    id: "64b000000000000000000099",
+    email: "member@example.com",
+    tenantId: "private-tenant",
+    async save() {},
+  };
+  User.findById = (id) => {
+    if (id === "64b000000000000000000003") {
+      return { select: async () => ({ role: "admin" }) };
+    }
+    return Promise.resolve(user);
+  };
+
+  try {
+    const res = await call("/api/admin/users/64b000000000000000000099/tenant", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${adminToken}` },
+      body: JSON.stringify({ tenantId: "Shared-Team" }),
+    });
+    const body = await res.json();
+    assert.equal(res.status, 200);
+    assert.equal(body.user.tenantId, "shared-team");
+  } finally {
+    User.findById = originalFindById;
+  }
+});
+
 test("a user token cannot access admin user management (403)", async () => {
   const res = await call("/api/admin/users", { headers: { Authorization: `Bearer ${token}` } });
   assert.equal(res.status, 403);
@@ -452,6 +493,19 @@ test("broken JSON gives 400, not a crash", async () => {
 
 test("upload without a file gives 400", async () => {
   const res = await call("/api/uploads", { method: "POST", headers: { Authorization: `Bearer ${token}` }, body: new FormData() });
+  assert.equal(res.status, 400);
+});
+
+test("document upload without a file returns 400 before tenant lookup", async () => {
+  const res = await call("/api/files/upload", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  assert.equal(res.status, 400);
+});
+
+test("document Q&A validates questions before tenant lookup", async () => {
+  const res = await call("/api/document-qa/ask", json({ question: "x" }, token));
   assert.equal(res.status, 400);
 });
 

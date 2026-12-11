@@ -1,4 +1,5 @@
 import AuditLog from "../model/AuditLog.js";
+import File from "../model/File.js";
 import User from "../model/User.js";
 import { recordAudit } from "../utils/audit.js";
 import { ROLES } from "../utils/roles.js";
@@ -31,6 +32,29 @@ export async function updateUserRole(req, res) {
     action: "ROLE_UPDATED",
     target: user.email,
     details: `${previousRole} -> ${user.role}`,
+  });
+
+  res.json({ user });
+}
+
+export async function updateUserTenant(req, res) {
+  const user = await User.findById(req.params.id);
+  if (!user) return res.status(404).json({ message: "User not found" });
+
+  const previousTenantId = user.tenantId;
+  user.tenantId = req.body.tenantId;
+  if (!previousTenantId || previousTenantId === "default") {
+    await File.updateMany(
+      { uploadedBy: user._id, tenantId: { $in: ["default", null] } },
+      { $set: { tenantId: user.tenantId } }
+    );
+  }
+  await user.save();
+
+  await recordAudit(req, {
+    action: "TENANT_UPDATED",
+    target: user.email,
+    details: `${previousTenantId} -> ${user.tenantId}`,
   });
 
   res.json({ user });

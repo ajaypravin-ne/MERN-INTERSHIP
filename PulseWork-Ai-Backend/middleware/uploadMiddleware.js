@@ -15,5 +15,20 @@ const upload = multer({
   },
 });
 
+const pdfUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 5 * 1024 * 1024 },
+  fileFilter: (_req, file, cb) => {
+    if (file.mimetype === "application/pdf") return cb(null, true);
+    cb(Object.assign(new Error("Only PDF documents are allowed"), { status: 400 }));
+  },
+}).single("file");
+
+export function requireUploadFile(req, res, next) {
+  if (!req.file) return res.status(400).json({ message: "Choose a file to upload." });
+  return next();
+}
+
 export { uploadDir };
-export default upload.single("file"); // the form field must be named "file"
+export default upload.single("file");
+export { pdfUpload };

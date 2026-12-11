@@ -15,6 +15,29 @@ Set `MONGODB_URI` to a complete MongoDB URI (for example `mongodb://127.0.0.1:27
 
 Set `GEMINI_API_KEY` to a Google AI Studio API key to enable Gemini responses for natural-language terminal and wellness queries. `GEMINI_MODEL` is optional and defaults to `gemini-2.5-flash`. Keep the key in the backend `.env`; it is never sent to the frontend. Requests include only anonymous wellbeing metrics (not employee names, IDs, roles, or free-text profile details). Without a key, these AI queries return a configuration error; `help` and `scan` remain available locally.
 
+## Document Q&A (RAG)
+
+The authenticated document workflow accepts PDF files up to 5 MB, stores them as authenticated Cloudinary assets, extracts and chunks their text, and stores Gemini embeddings in Pinecone. Documents and vector searches are scoped to the authenticated user's tenant. New accounts get a private tenant; admins can assign the same tenant ID to authorized accounts from User management or with `PATCH /api/admin/users/:id/tenant`.
+
+Set `GEMINI_API_KEY`, `PINECONE_API_KEY`, `PINECONE_INDEX`, and matching `PINECONE_DIMENSION`/`GEMINI_EMBEDDING_DIMENSION` values in `PulseWork-Ai-Backend/.env`. The default embedding dimension is 3072. Create the Pinecone index once with:
+
+```bash
+npm run pinecone:create-index
+```
+
+The command is idempotent and reports a dimension mismatch instead of silently using an incompatible index. The `.env.example` file contains placeholders only; never commit `.env`.
+
+| Method | Path | Purpose |
+|---|---|---|
+| POST | `/api/files/upload` | Upload and index a PDF (`multipart/form-data`, field `file`) |
+| GET | `/api/files` | List indexed PDFs in the authenticated tenant |
+| DELETE | `/api/files/:id` | Delete a PDF and its Pinecone vectors |
+| POST | `/api/document-qa/ask` | Ask a question (`{"question":"...","documentId":"optional"}`) |
+
+All routes require `Authorization: Bearer <token>`. Document questions are limited to 20 per user per 15 minutes. Public registration cannot choose a tenant; administrators assign a shared tenant only to accounts they authorize.
+
+For Postman, choose **Bearer Token** authorization for each request. Upload with **Body → form-data**, using a `file` field with type **File**; ask with **Body → raw → JSON**, for example `{"question":"What are the key points?","documentId":"optional-document-id"}`.
+
 ## Deployment
 
 For Vercel, set `VITE_API_URL` to the Render service URL ending in `/api` (for example, `https://your-service.onrender.com/api`) and redeploy the frontend. For Render, set `CORS_ORIGINS` to the frontend's origin without a path (for example, `https://your-app.vercel.app`). Separate multiple allowed origins with commas. These values must be configured in each host's environment settings; local `.env` files are not deployed automatically.
@@ -85,6 +108,7 @@ PulseWork AI enforces role-based access control across three roles: `user`, `man
 - Reusing a logged-out token is rejected with `401`.
 - `GET /api/health` checks that the API is responding.
 - `GET /api/health/dependencies` reports MongoDB and optional Cloudinary connectivity.
+- `PATCH /api/admin/users/:id/tenant` assigns a tenant to an account; administrators can group authorized users by assigning the same tenant ID.
 
 The sample repository's task, employee administration, and upload endpoints remain available in their original route folders.
 

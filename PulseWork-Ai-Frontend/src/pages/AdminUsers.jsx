@@ -10,6 +10,8 @@ function AdminUsers() {
   const [logs, setLogs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [updatingId, setUpdatingId] = useState("");
+  const [tenantUpdatingId, setTenantUpdatingId] = useState("");
+  const [tenantDrafts, setTenantDrafts] = useState({});
   const [deletingId, setDeletingId] = useState("");
   const [search, setSearch] = useState("");
   const [error, setError] = useState("");
@@ -29,6 +31,7 @@ function AdminUsers() {
       .then(({ results, auditLogs }) => {
         if (!active) return;
         setUsers(results);
+        setTenantDrafts(Object.fromEntries(results.map((user) => [user.id, user.tenantId || ""])));
         setLogs(auditLogs);
       })
       .catch((requestError) => {
@@ -80,6 +83,25 @@ function AdminUsers() {
     }
   };
 
+  const changeTenant = async (event, id) => {
+    event.preventDefault();
+    setError("");
+    setTenantUpdatingId(id);
+    try {
+      const { user } = await apiRequest(`/admin/users/${id}/tenant`, {
+        method: "PATCH",
+        body: JSON.stringify({ tenantId: tenantDrafts[id] || "" }),
+      });
+      setUsers((current) => current.map((item) => item.id === id ? user : item));
+      setTenantDrafts((current) => ({ ...current, [id]: user.tenantId }));
+      await refreshAudit();
+    } catch (requestError) {
+      setError(requestError.message);
+    } finally {
+      setTenantUpdatingId("");
+    }
+  };
+
   const normalizedQuery = search.trim().toLowerCase();
   const filteredUsers = users.filter((user) =>
     !normalizedQuery
@@ -95,7 +117,7 @@ function AdminUsers() {
   };
 
   return (
-    <DashboardLayout title="User management" subtitle="Assign roles, remove accounts, and review governance logs.">
+    <DashboardLayout title="User management" subtitle="Assign roles and workspace tenants, remove accounts, and review governance logs.">
       <section aria-label="Role Summary" className="mb-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
         {[
           ["Total Accounts", counts.total, "text-on-surface"],
@@ -115,7 +137,7 @@ function AdminUsers() {
           <div>
             <h2 className={`text-lg font-semibold ${heading}`}>&gt; accounts</h2>
             <p className="mt-1 text-sm text-on-surface-muted">
-              New registrations receive the User role. Role changes take effect after signing in again.
+              New registrations receive a private tenant. Assign the same tenant ID to authorized workspace members.
             </p>
           </div>
           <div className="relative w-full sm:w-64">
@@ -147,6 +169,23 @@ function AdminUsers() {
                       {user.name} {isSelf && <span className={`${label} ml-1 text-primary`}>(YOU)</span>}
                     </p>
                     <p className="truncate text-sm text-on-surface-muted">{user.email}</p>
+                    <form onSubmit={(event) => changeTenant(event, user.id)} className="mt-2 flex flex-wrap items-center gap-2">
+                      <input
+                        type="text"
+                        aria-label={`Tenant ID for ${user.name}`}
+                        value={tenantDrafts[user.id] ?? user.tenantId ?? ""}
+                        onChange={(event) => setTenantDrafts((current) => ({ ...current, [user.id]: event.target.value }))}
+                        maxLength={64}
+                        className={`${fieldClass} w-52 py-2 text-xs`}
+                      />
+                      <button
+                        type="submit"
+                        disabled={tenantUpdatingId === user.id}
+                        className="rounded border border-outline px-2.5 py-2 font-display text-xs text-on-surface transition-colors hover:border-primary hover:text-primary disabled:opacity-50"
+                      >
+                        {tenantUpdatingId === user.id ? "Saving..." : "Set tenant"}
+                      </button>
+                    </form>
                   </div>
                   <div className="flex items-center gap-2">
                     <select

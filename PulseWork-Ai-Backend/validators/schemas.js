@@ -65,3 +65,14 @@ export const employeeUpdateSchema = employeeSchema.partial().refine((d) => Objec
 export const userRoleSchema = z.object({
   role: z.enum(USER_ROLES, { error: "Role must be user, manager, or admin" }),
 });
+
+export const tenantUpdateSchema = z.object({
+  tenantId: z
+    .string({ error: "Enter a tenant ID" })
+    .trim()
+    .toLowerCase()
+    .min(2, { error: "Tenant ID must be at least 2 characters" })
+    .max(64, { error: "Tenant ID must be 64 characters or fewer" })
+    .regex(/^[a-z0-9_-]+$/, { error: "Tenant ID may contain only lowercase letters, numbers, hyphens, and underscores" })
+    .refine((value) => value !== "default", { error: "The default tenant cannot be assigned" }),
+});

@@ -6,9 +6,11 @@ import RevokedToken from "../model/RevokedToken.js";
 import hashToken from "../utils/tokenHash.js";
 
 export const signAccessToken = (user) =>
-  jwt.sign({ id: user.id, role: user.role, jti: crypto.randomUUID() }, process.env.JWT_SECRET, {
-    expiresIn: process.env.JWT_EXPIRES_IN || "7d",
-  });
+  jwt.sign(
+    { id: user.id, role: user.role, tenantId: user.tenantId || "default", jti: crypto.randomUUID() },
+    process.env.JWT_SECRET,
+    { expiresIn: process.env.JWT_EXPIRES_IN || "7d" }
+  );
 
 
 // A fake hash so a wrong email takes as long as a wrong password (stops email guessing)
@@ -19,7 +21,11 @@ export async function register(req, res) {
   const { name, email, password } = req.body;
   if (await User.exists({ email })) return res.status(409).json({ message: "An account with this email already exists", errors: { email: "Email already registered" } });
 
-  const user = await User.create({ name, email, password: await bcrypt.hash(password, 12) });
+  const user = await User.create({
+    name,
+    email,
+    password: await bcrypt.hash(password, 12),
+  });
   res.status(201).json({ token: signAccessToken(user), user });
 }
 

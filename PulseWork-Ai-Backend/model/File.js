@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 
-// Information about each uploaded file (the file itself is saved in /uploads)
+// Metadata for files stored in Cloudinary.
 const fileSchema = new mongoose.Schema(
   {
     originalName: { type: String, required: true },
@@ -11,6 +11,9 @@ const fileSchema = new mongoose.Schema(
     resourceType: { type: String },
     url: { type: String },
     uploadedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true, index: true },
+    tenantId: { type: String, trim: true, lowercase: true, required: true, index: true },
+    chunkCount: { type: Number, default: 0 },
+    isRagDocument: { type: Boolean, default: false },
   },
   { timestamps: true }
 );

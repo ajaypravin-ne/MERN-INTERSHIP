@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import DashboardLayout from "@/components/DashboardLayout";
 import FileUploads from "@/components/FileUploads";
+import DocumentQA from "@/components/DocumentQA";
 import PulseCheckIn from "@/components/PulseCheckIn";
 import StatCard from "@/components/StatCard";
 import { getSession } from "@/data/api";
@@ -78,6 +79,7 @@ function EmployeeWorkspace({ userName }) {
 
       <PulseCheckIn />
       <FileUploads />
+      <DocumentQA />
     </DashboardLayout>
   );
 }
@@ -207,6 +209,7 @@ function Dashboard() {
       )}
       <PulseCheckIn />
       <FileUploads />
+      <DocumentQA />
     </DashboardLayout>
   );
 }

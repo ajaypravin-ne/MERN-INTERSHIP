@@ -46,6 +46,7 @@ export async function uploadFile(req, res) {
       resourceType: uploaded.resource_type,
       url: uploaded.secure_url,
       uploadedBy: req.user.id,
+      tenantId: req.user.tenantId,
     });
     res.status(201).json({ file });
   } catch (error) {
@@ -56,10 +57,11 @@ export async function uploadFile(req, res) {
 }
 
 function fileScopeFilter(req, extra = {}) {
+  const tenantFilter = { ...extra, tenantId: req.user.tenantId };
   if (ACTIVITY_ROLES.MANAGE_ALL_FILES.includes(req.user.role)) {
-    return extra;
+    return tenantFilter;
   }
-  return { ...extra, uploadedBy: req.user.id };
+  return { ...tenantFilter, uploadedBy: req.user.id };
 }
 
 // GET /api/uploads

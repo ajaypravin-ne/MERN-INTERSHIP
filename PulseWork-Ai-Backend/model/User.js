@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { randomUUID } from "node:crypto";
 import { ROLES, USER_ROLES } from "../utils/roles.js";
 
 const userSchema = new mongoose.Schema(
@@ -7,6 +8,7 @@ const userSchema = new mongoose.Schema(
     email: { type: String, required: true, unique: true, lowercase: true, trim: true },
     password: { type: String, required: true, select: false }, // never returned unless asked
     role: { type: String, enum: USER_ROLES, default: ROLES.USER },
+    tenantId: { type: String, trim: true, lowercase: true, default: () => randomUUID(), index: true },
   },
   { timestamps: true }
 );
