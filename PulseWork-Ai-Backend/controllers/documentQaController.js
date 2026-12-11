@@ -150,6 +150,7 @@ export async function listDocuments(req, res) {
     .limit(100)
     .lean();
 
+  res.set("Cache-Control", "no-store");
   return res.json({ files: documents.map(serializeDocument) });
 }
 
@@ -188,12 +189,13 @@ export async function askDocumentQuestion(req, res) {
     if (!mongoose.isValidObjectId(documentId)) {
       return res.status(400).json({ message: "Select a valid document." });
     }
-    const document = await File.exists({
-      _id: documentId,
-      tenantId: req.user.tenantId,
-      isRagDocument: true,
-    });
+    const document = await File.findOne({ _id: documentId, isRagDocument: true })
+      .select("_id tenantId")
+      .lean();
     if (!document) return res.status(404).json({ message: "Document not found." });
+    if (document.tenantId !== req.user.tenantId) {
+      return res.status(403).json({ message: "You do not have access to this document." });
+    }
   }
 
   const matches = await queryDocumentVectors({

@@ -44,6 +44,16 @@ function DocumentQA() {
     return () => { active = false; };
   }, []);
 
+  const syncFilesOnMissing = (message) => {
+    if (!/not found/i.test(message)) return;
+    apiAxiosRequest("/files")
+      .then(({ files: savedFiles }) => {
+        setFiles(savedFiles);
+        setDocumentId("");
+      })
+      .catch(() => {});
+  };
+
   const upload = async (event) => {
     event.preventDefault();
     const form = event.currentTarget;
@@ -94,6 +104,7 @@ function DocumentQA() {
       setAnswer(result);
     } catch (requestError) {
       setError(requestError.message);
+      syncFilesOnMissing(requestError.message);
     } finally {
       setAsking(false);
     }
@@ -110,6 +121,7 @@ function DocumentQA() {
       setStatusMessage(`Deleted ${file.originalName}.`);
     } catch (requestError) {
       setError(requestError.message);
+      syncFilesOnMissing(requestError.message);
     } finally {
       setDeletingId("");
     }
