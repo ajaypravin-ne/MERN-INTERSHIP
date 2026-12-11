@@ -19,7 +19,7 @@ export function getPineconeIndexName() {
 }
 
 export function getPineconeTextField() {
-  return (process.env.PINECONE_TEXT_FIELD || "embed").trim();
+  return (process.env.PINECONE_TEXT_FIELD || "chunk_text").trim();
 }
 
 export function getPineconeEmbeddingModel() {
