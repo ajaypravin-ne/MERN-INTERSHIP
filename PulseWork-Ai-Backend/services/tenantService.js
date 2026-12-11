@@ -3,8 +3,9 @@ import File from "../model/File.js";
 const LEGACY_TENANT_ID = "default";
 
 export async function ensureUserTenant(user) {
-  if (user.tenantId && user.tenantId !== LEGACY_TENANT_ID) {
-    return user.tenantId;
+  const normalized = typeof user.tenantId === "string" ? user.tenantId.trim().toLowerCase() : "";
+  if (normalized && normalized !== LEGACY_TENANT_ID) {
+    return normalized;
   }
 
   const tenantId = `user-${user._id.toString()}`;

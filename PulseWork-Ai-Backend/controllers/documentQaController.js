@@ -193,7 +193,7 @@ export async function askDocumentQuestion(req, res) {
       .select("_id tenantId")
       .lean();
     if (!document) return res.status(404).json({ message: "Document not found." });
-    if (document.tenantId !== req.user.tenantId) {
+    if (document.tenantId?.toLowerCase() !== String(req.user.tenantId || "").toLowerCase()) {
       return res.status(403).json({ message: "You do not have access to this document." });
     }
   }
